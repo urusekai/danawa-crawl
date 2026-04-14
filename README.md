@@ -1,0 +1,47 @@
+# Danawa Crawl Tool
+
+빌드 없이 바로 실행하는 단순한 Node.js 크롤러입니다. 다나와에서 특정 카테고리의 상품 정보를 수집합니다.
+
+## 실행 방법
+
+1. 프로젝트 루트에서 아래의 명령어를 실행합니다.
+
+```powershell
+npm install
+node app.js
+```
+
+2. 다나와 사이트에 들어가서 원하는 카테고리 페이지로 들어갑니다.
+
+3. `https://prod.danawa.com/list/?cate=11255834` 에서
+   `cate=` 뒤의 숫자를 복사합니다.
+
+4. 복사한 숫자를 콘솔창에 입력합니다.
+
+5. 해당 카테고리의 상품 30개를 자동으로 수집합니다.
+
+## 크롤링 결과
+
+`output/danawa-shopping-results.json` 파일에는 카테고리별 크롤링 결과가 아래 형식으로 저장됩니다.
+
+```json
+[
+  {
+    "categoryName": "노트북 전체",
+    "categoryId": "112758",
+    "products": [
+      {
+        "rank": 1,
+        "image": "https://img.danuri.io/catalog-image/example.jpg",
+        "url": "https://prod.danawa.com/info/?pcode=12345678&cate=112758",
+        "name": "상품명",
+        "price": "1,234,000",
+        "detailImages": [
+          "https://iws.danawa.com/prod_img/example-1.jpg",
+          "https://iws.danawa.com/prod_img/example-2.jpg"
+        ]
+      }
+    ]
+  }
+]
+```
