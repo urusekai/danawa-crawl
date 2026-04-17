@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-const readline = require('readline/promises');
-const { stdin, stdout } = require('process');
+const readline = require('node:readline/promises');
+const { stdin, stdout } = require('node:process');
 const { CONFIG } = require('./src/config');
 const { crawlCategory } = require('./src/crawler');
 const { writeCategoryResult } = require('./src/store');
@@ -22,29 +22,91 @@ async function askInputs() {
   });
 
   try {
-    const categoryId = (await askQuestion(
+    const input = (await askQuestion(
       rl,
-      '크롤링할 카테고리의 번호를 입력하세요'
+      '카테고리 번호(숫자) 또는 검색어(문자)를 입력하세요'
     )).trim();
 
-    if (!categoryId) {
-      throw new Error('카테고리 번호가 비어 있습니다.');
+    if (!input) {
+      throw new Error('입력값이 비어 있습니다.');
     }
 
     return {
-      categoryId,
+      input,
     };
   } finally {
     rl.close();
   }
 }
 
+async function readInputFromStdin() {
+  if (stdin.isTTY) {
+    return '';
+  }
+
+  stdin.setEncoding('utf8');
+
+  const chunks = [];
+
+  for await (const chunk of stdin) {
+    chunks.push(chunk);
+  }
+
+  return chunks.join('').trim();
+}
+
+async function resolveInput() {
+  const fromArgv = process.argv[2]?.trim() || '';
+
+  if (fromArgv) {
+    return fromArgv;
+  }
+
+  const fromStdin = await readInputFromStdin();
+
+  if (!stdin.isTTY && !fromStdin) {
+    throw new Error('비대화형 입력에서 값을 찾을 수 없습니다. 인자 또는 stdin으로 전달하세요.');
+  }
+
+  if (fromStdin) {
+    return fromStdin;
+  }
+
+  const { input } = await askInputs();
+  return input;
+}
+
+function resolveSource(input) {
+  const value = String(input || '').trim();
+
+  if (!value) {
+    throw new Error('입력값이 비어 있습니다.');
+  }
+
+  if (/^\d+$/.test(value)) {
+    return {
+      sourceType: 'category',
+      categoryId: value,
+      query: '',
+    };
+  }
+
+  return {
+    sourceType: 'search',
+    categoryId: '',
+    query: value,
+  };
+}
+
 async function run() {
   const config = CONFIG;
-  const { categoryId } = await askInputs();
+  const input = await resolveInput();
+  const source = resolveSource(input);
 
   const entry = await crawlCategory({
-    categoryId,
+    sourceType: source.sourceType,
+    categoryId: source.categoryId,
+    query: source.query,
     headless: config.headless,
     detailDelayMs: config.detailDelayMs,
     navigationTimeoutMs: config.navigationTimeoutMs,

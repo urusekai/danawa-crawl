@@ -27,6 +27,34 @@ node app.js
 
 5. 해당 카테고리의 상품 30개를 자동으로 수집합니다.
 
+카테고리 번호는 아래 방식도 지원합니다.
+
+```powershell
+node .\app.js 112758
+```
+
+```powershell
+"112758" | node .\app.js
+```
+
+## 배치 실행
+
+여러 카테고리를 한 번에 실행하려면 루트의 `categories.txt`에 카테고리 번호를 한 줄씩 입력한 뒤 아래 명령어를 실행합니다.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run-batch.ps1
+```
+
+배치 실행 중 실패한 카테고리는 `failed-categories.txt`에 저장됩니다.
+
+`categories.txt`가 비어 있으면 배치는 종료되며 경고만 출력합니다.
+
+실패 목록만 다시 실행하려면 아래 명령어를 사용합니다.
+
+```powershell
+Get-Content .\failed-categories.txt | ForEach-Object { node .\app.js $_ }
+```
+
 ## 크롤링 결과
 
 `output/danawa-shopping-results.json` 파일에는 카테고리별 크롤링 결과가 아래 형식으로 저장됩니다.
